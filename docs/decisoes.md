@@ -178,7 +178,8 @@ Limitação: a reprodução usa o `winsound`, que só existe no Windows.
 
 ### D5.2. Estímulos de mudança de foco (distratores e regiões sociais)
 
-**Status:** Em aberto. Considerações para a escolha dos estímulos
+**Status:** Aceita (17/12/2026): paradigma **lado a lado** como padrão;
+**olhos × boca** guardado como opção futura
 
 Foi levantada a ideia de incluir estímulos que explorem a forma como crianças
 com TEA distribuem a atenção: olhar para a boca de quem fala em vez dos olhos,
@@ -206,6 +207,22 @@ Implicações técnicas para este projeto:
 - Cada estímulo precisa ter suas **regiões de interesse** e os **instantes** em que
   os distratores aparecem registrados em `eventos.csv`, para a análise depois.
 
+#### Decisão
+
+- **Padrão: estímulos lado a lado.** Conteúdo social de um lado e não social
+  (por exemplo, geométrico) do outro, ou um objeto surgindo num canto da tela.
+  Foi escolhido pela **consistência mesmo com pouca precisão**: basta saber de
+  que lado a criança está olhando, o que a saída em classes do estilo iCatcher+
+  (esquerda, direita, fora) já entrega, sem depender da coordenada (x, y).
+  Isso também deixa o paradigma mais robusto às câmeras de qualidade inferior
+  (ver "Limitações e riscos").
+- **Opção futura: olhos × boca.** Guardada como opção, e não descartada. Só deve
+  ser usada depois que a precisão espacial do sistema for medida e se mostrar
+  suficiente, com vídeos em que o rosto ocupe boa parte da tela.
+- **Som:** os estímulos seguem a mesma regra dos alvos de calibração (D5.1): o
+  som pode ser desligado com `--sem-som` ou ter o volume reduzido com `--volume`,
+  por participante.
+
 ---
 
 ## D6. Detector de rosto
@@ -227,7 +244,8 @@ do iCatcher+. Isso deve ser avaliado quando houver dados próprios.
 
 ## D7. Ritmo da calibração (tempo fixo, aplicador, clique ou toque)
 
-**Status:** Em aberto
+**Status:** Parcialmente decidida (17/12/2026): calibração por clique ou toque
+**adiada** (atividade futura); o modo do ritmo ainda está em aberto
 
 Hoje cada alvo fica 2 s na tela, independentemente de a criança ter olhado.
 Vários estudos relatam que crianças pequenas perdem pontos da calibração
@@ -241,6 +259,20 @@ para ele contar. Alternativas:
 | Toque na tela (touchscreen) | Mais natural que o mouse a partir de ~2–3 anos. | Exige tela sensível ao toque; o braço pode tapar o rosto na câmera; a criança se aproxima da tela e sai da posição. |
 | Avanço pelo aplicador | O aplicador avança quando vê a criança olhando para o alvo; é o modo usado em eye trackers para bebês. | Depende do julgamento do aplicador; precisa de um aplicador treinado. |
 | Repetir pontos ruins | Ao final, os pontos em que a qualidade ficou ruim (sem rosto, movimento) são repetidos. | Aumenta a duração da sessão. |
+
+#### Decisão
+
+- **Sem calibração por clique, por enquanto.** Para o público-alvo (crianças de
+  poucos anos), os problemas da tabela pesam mais que a vantagem: pouca
+  precisão no uso do mouse, dificuldades motoras comuns no TEA e o olhar que vai
+  para a mão ou o cursor no instante do clique.
+- **Não descartada: atividade futura.** Clique ou toque pode ser útil para
+  **crianças mais velhas** e, talvez, com **menor nível de suporte no TEA**, que
+  conseguem fazer a tarefa e para quem a confirmação de atenção vale mais. Se
+  for implementada, deve ser um modo opcional, escolhido por participante, sem
+  substituir o modo padrão.
+- **Ainda em aberto:** manter o tempo fixo ou passar para o avanço pelo
+  aplicador, com ou sem a repetição dos pontos ruins no final.
 
 ---
 

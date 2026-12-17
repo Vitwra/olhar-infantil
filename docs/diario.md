@@ -7,6 +7,34 @@ estão detalhadas em [`decisoes.md`](decisoes.md) e são citadas aqui pelo códi
 
 ---
 
+## 17/12/2026: Decisões sobre estímulos e calibração por clique
+
+Só documentação; nenhum código mudou.
+
+- **Estímulos (D5.2): paradigma lado a lado como padrão.** Conteúdo social de um
+  lado e não social do outro, ou objeto surgindo num canto. Escolhido pela
+  consistência mesmo com pouca precisão: depende só de saber o lado do olhar,
+  que a saída em classes do estilo iCatcher+ já entrega. A literatura que
+  sustenta a ideia de mudança de foco (Klin, 2002; Jones & Klin, 2013; Pierce,
+  2011 e 2016; Elsabbagh, 2013) ficou registrada em D5.2.
+- **Olhos × boca: guardado como opção futura**, a ser usado só depois de
+  medir a precisão espacial do sistema.
+- **Som:** registrado que ele pode ser desligado com `--sem-som` (e o volume
+  ajustado com `--volume`) por participante, também nos estímulos.
+- **Calibração por clique (D7): adiada, não descartada.** Fica como atividade
+  futura, em modo opcional, para crianças mais velhas e talvez com menor nível
+  de suporte no TEA.
+
+### Pendências
+
+1. Decidir o ritmo da calibração: tempo fixo ou avanço pelo aplicador, com ou
+   sem repetição dos pontos ruins (D7).
+2. Analisar a aplicação web do orientador (D5).
+3. Teste do app v0.2.0 com webcam (som, verificação de som, aviso de movimento,
+   abertura da câmera).
+
+---
+
 ## 17/12/2026: Som nos alvos, movimento em janela e câmera mais rápida (v0.2.0)
 
 ### Pedidos e dúvidas desta etapa
