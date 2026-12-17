@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import sys
+import unicodedata
 from pathlib import Path
 
 import cv2
@@ -84,6 +85,8 @@ def tela_posicionamento(
         linhas, cor = [MENSAGENS.get(p, p) for p in metricas.problemas], (0, 180, 255)
     linhas.append("C: calibrar   Q/Esc: encerrar")
     for i, texto in enumerate(linhas):
+        # As fontes do OpenCV só desenham ASCII: os acentos são removidos.
+        texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
         cv2.putText(tela, texto, (30, 50 + 40 * i), cv2.FONT_HERSHEY_SIMPLEX, 1.0,
                     cor if i < len(linhas) - 1 else (200, 200, 200), 2, cv2.LINE_AA)
     return tela
