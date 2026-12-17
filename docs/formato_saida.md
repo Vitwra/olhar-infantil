@@ -8,7 +8,7 @@ Cada sessão gera uma pasta `sessoes/<participante>_<data-hora>/` com:
 | `frames.csv` | Um registro por frame gravado: índice e timestamp. | Não |
 | `eventos.csv` | Início e fim da calibração, dos alvos de calibração e dos estímulos. | Não |
 | `qualidade.csv` | Métricas de qualidade por frame, calculadas ao vivo. | Não |
-| `sessao.json` | Metadados: participante, resolução da tela e da câmera, fps. | Não |
+| `sessao.json` | Metadados: participante, versão do app, tela, câmera (resolução, fps nominal, modo de acesso) e som (ativo, volume). | Não |
 | `olhar.parquet` | Resultado da estimativa do olhar (gerado offline). | Não |
 | `exclusao_video.json` | Registro da exclusão do vídeo, se ela aconteceu. | Não |
 
@@ -27,9 +27,20 @@ para que frames e eventos fiquem sincronizados.
 | Coluna | Descrição |
 |---|---|
 | `t_ms` | Instante do evento |
-| `evento` | Tipo: `sessao_inicio`, `calibracao_inicio`, `alvo_inicio`, `alvo_fim`, `calibracao_fim`, `estimulo_inicio`, `estimulo_fim`, `sessao_fim` |
-| `nome` | Nome do estímulo ou identificador do alvo |
+| `evento` | Tipo do evento (ver a tabela abaixo) |
+| `nome` | Detalhe do evento: nome do estímulo, identificador do alvo, resultado da verificação de som ou modo de acesso à câmera |
 | `x`, `y` | Posição do alvo na tela, normalizada em [0, 1] (vazio quando não se aplica) |
+
+| Evento | Quando acontece | `nome` |
+|---|---|---|
+| `sessao_inicio` / `sessao_fim` | Abertura e fechamento da sessão | |
+| `camera_pronta` | Primeiro frame da webcam; mesmo instante do frame 0 | Modo de acesso (`DSHOW`, `MSMF`) |
+| `verificacao_som_inicio` | O som de teste tocou | |
+| `verificacao_som` | Resposta do aplicador | `ouviu`, `nao_ouviu` ou `prosseguiu_sem_som` |
+| `calibracao_inicio` / `calibracao_fim` | Começo e fim de uma calibração | `calibracao_<n>` |
+| `calibracao_interrompida` | A sessão foi encerrada no meio de uma calibração | `calibracao_<n>` |
+| `alvo_inicio` / `alvo_fim` | Um alvo apareceu / saiu da tela; o som toca junto com `alvo_inicio` | `alvo_<i>` |
+| `estimulo_inicio` / `estimulo_fim` | Reservado para os estímulos (ainda não implementados) | Nome do estímulo |
 
 ## `qualidade.csv`
 
@@ -45,6 +56,7 @@ OpenFace.
 | `deslocamento` | Distância horizontal do centro do rosto ao centro da imagem, de 0 (centro) a 1 (borda) |
 | `rotacao_graus` | Inclinação lateral da cabeça (roll), pela linha entre os olhos |
 | `movimento` | Deslocamento do centro do rosto em relação ao frame anterior, em fração da largura do rosto |
+| `movimento_janela` | Soma de `movimento` nos últimos 0,5 s. É essa métrica que gera o aviso de movimento |
 | `brilho` | Brilho médio do rosto, de 0 a 255 |
 | `assimetria_brilho` | Diferença de brilho entre as metades esquerda e direita do rosto, dividida pelo brilho médio |
 | `ok` | 1 se todas as métricas estão dentro dos limites configurados |

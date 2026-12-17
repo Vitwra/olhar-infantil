@@ -3,7 +3,7 @@
 Sistema de captura e estimativa do olhar de crianças por webcam, desenvolvido
 como Iniciação Científica, com base no iCatcher+ (Erel et al., 2023).
 
-> **Status:** infraestrutura de captura (v0.1.0). O modelo de estimativa do olhar
+> **Status:** infraestrutura de captura (v0.2.0). O modelo de estimativa do olhar
 > ainda não foi treinado: os dados dependem da decisão do comitê de ética.
 
 ## Documentação
@@ -47,8 +47,20 @@ python -m olhar.app_captura --participante P001
 
 - A tela abre em modo de **posicionamento**: imagem da webcam com o rosto marcado
   e avisos de qualidade (distância, posição, inclinação, movimento, iluminação).
-- **C** inicia a calibração (9 alvos animados, 2 s cada). **Q** ou **Esc** encerra.
+- **C** inicia a calibração: 9 alvos animados, 2 s cada, com um som que sai do lado
+  do alvo. Na primeira vez, o app antes toca um som de teste e pergunta se ele foi
+  ouvido (**S** sim, **N** não, **R** repetir). **Q** ou **Esc** encerra.
 - A sessão é gravada em `sessoes/<participante>_<data-hora>/`.
+
+Opções úteis:
+
+| Opção | Efeito |
+|---|---|
+| `--volume 0.3` | Volume do som dos alvos, de 0 a 1 (padrão 0,5) |
+| `--sem-som` | Calibração sem som (por exemplo, hipersensibilidade auditiva) |
+| `--pontos 5` | 5 alvos em vez de 9 |
+| `--tempo-alvo 3` | Segundos que cada alvo fica na tela |
+| `--camera 1` | Outra webcam |
 
 Use um identificador como `P001`, nunca o nome da criança.
 
@@ -70,7 +82,8 @@ src/olhar/
 ├── sessao.py        # Pasta e arquivos da sessão
 ├── privacidade.py   # Exclusão do vídeo mantendo só os dados do olhar
 ├── formato.py       # Formato de olhar.parquet (compatível com o Cilia)
-└── relogio.py       # Relógio único da sessão
+├── relogio.py       # Relógio único da sessão
+└── som.py           # Som dos alvos (estéreo, volume configurável)
 ```
 
 ## Dados e privacidade

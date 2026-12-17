@@ -21,6 +21,7 @@ COLUNAS_QUALIDADE = (
     "deslocamento",
     "rotacao_graus",
     "movimento",
+    "movimento_janela",
     "brilho",
     "assimetria_brilho",
     "ok",

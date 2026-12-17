@@ -4,7 +4,13 @@ import numpy as np
 import pytest
 
 from olhar.deteccao import Rosto, selecionar_rosto_principal
-from olhar.qualidade import LimitesQualidade, avaliar_frame, brilho_e_assimetria, rotacao_graus
+from olhar.qualidade import (
+    AvaliadorQualidade,
+    LimitesQualidade,
+    avaliar_frame,
+    brilho_e_assimetria,
+    rotacao_graus,
+)
 
 
 def rosto(x=270, y=190, w=100, h=100, olhos=((295, 220), (345, 220)), nariz=(320, 245)):
@@ -59,13 +65,43 @@ def test_sem_rosto():
          frame_cinza(), None, "longe"),
         (rosto(x=10), frame_cinza(), None, "fora_do_centro"),
         (rosto(olhos=((295, 200), (345, 240))), frame_cinza(), None, "cabeca_inclinada"),
-        (rosto(), frame_cinza(), (220, 240), "movimento"),
         (rosto(), frame_cinza(20), None, "escuro"),
     ],
 )
 def test_problemas(r, frame, anterior, problema):
     m = avaliar_frame(frame, [r], r, anterior)
     assert problema in m.problemas
+
+
+def test_movimento_frame_a_frame_nao_gera_aviso_sozinho():
+    m = avaliar_frame(frame_cinza(), [rosto()], rosto(), centro_anterior=(220, 240))
+    assert m.movimento == pytest.approx(1.0)
+    assert "movimento" not in m.problemas
+
+
+def test_movimento_acumulado_na_janela():
+    av = AvaliadorQualidade(LimitesQualidade(janela_movimento_ms=500, movimento_janela_max=0.3))
+    frame = frame_cinza()
+    # Passos de 0,12 largura de rosto (12 px) a cada 33 ms: o aviso dispara no
+    # 3º passo, quando a soma (0,36) passa de 0,3.
+    problemas = []
+    for i in range(6):
+        d = 12 * i
+        r = rosto(x=270 + d, olhos=((295 + d, 220), (345 + d, 220)), nariz=(320 + d, 245))
+        m = av.avaliar(frame, [r], r, t_ms=33.0 * i)
+        problemas.append("movimento" in m.problemas)
+    assert problemas == [False, False, False, True, True, True]
+    assert m.movimento_janela == pytest.approx(0.6)
+
+
+def test_movimento_antigo_sai_da_janela():
+    av = AvaliadorQualidade(LimitesQualidade(janela_movimento_ms=500, movimento_janela_max=0.3))
+    frame = frame_cinza()
+    av.avaliar(frame, [rosto()], rosto(), t_ms=0)
+    longe = rosto(x=320, olhos=((345, 220), (395, 220)), nariz=(370, 245))
+    assert "movimento" in av.avaliar(frame, [longe], longe, t_ms=33).problemas
+    # 600 ms depois, parado: o salto já saiu da janela.
+    assert av.avaliar(frame, [longe], longe, t_ms=633).movimento_janela == pytest.approx(0.0)
 
 
 def test_varios_rostos_configuravel():

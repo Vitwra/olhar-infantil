@@ -7,6 +7,82 @@ estão detalhadas em [`decisoes.md`](decisoes.md) e são citadas aqui pelo códi
 
 ---
 
+## 17/12/2026: Som nos alvos, movimento em janela e câmera mais rápida (v0.2.0)
+
+### Pedidos e dúvidas desta etapa
+
+- No primeiro teste não havia som nos alvos (ele tinha ficado de fora por causa
+  da dúvida sobre crianças com TEA, D5). Foi pedido adicioná-lo, com uma
+  verificação de som antes da calibração.
+- O orientador forneceu uma aplicação web que calibra e depois mostra
+  propagandas, vídeos e fotos. Ainda não analisada.
+- Foi levantada a ideia de estímulos que explorem a mudança de foco da atenção
+  em crianças com TEA (boca de quem fala, objetos que aparecem). Registrada
+  como D5.2, com a base na literatura e as implicações técnicas.
+- Foi levantada a ideia de exigir clique no alvo para a calibração contar.
+  Registrada como D7, com as alternativas comparadas. Ainda não decidida.
+- Câmeras de qualidade inferior foram registradas como limitação a acompanhar,
+  já que a coleta pode acontecer em dispositivos mais simples.
+
+### Implementado
+
+- **Som dos alvos (D5.1):** dois tons suaves gerados pelo código, mais fortes do
+  lado do alvo (estéreo), volume ajustável (`--volume`) e opção `--sem-som`.
+- **Verificação de som:** antes da primeira calibração o app toca o som e o
+  aplicador responde se ouviu (S/N/R). Se não ouviu, pode testar de novo ou
+  seguir sem som. A resposta vai para `eventos.csv`.
+- **Movimento em janela:** o aviso de movimento agora usa a soma dos
+  deslocamentos nos últimos 0,5 s (`movimento_janela`), com limite de 0,3.
+- **Câmera (D8):** abre com o DirectShow, dentro da thread de gravação. A
+  interface mostra "Abrindo a câmera..." e a calibração só pode começar depois
+  do evento `camera_pronta`. O primeiro frame, que antes era descartado, agora
+  também é gravado.
+
+### Medições que basearam as mudanças
+
+Movimento acumulado em 0,5 s, recalculado nas sessões do primeiro teste:
+
+| | Sessão 1 (parado) | Sessão 2 (se mexendo) |
+|---|---|---|
+| Mediana | 0,056 | 0,176 |
+| p95 | 0,274 | 0,494 |
+| Frames acima de 0,25 | 5,9% | 33,8% |
+| Frames acima de 0,30 | 3,8% | 24,3% |
+| Frames acima de 0,40 | 1,5% | 10,5% |
+
+O limite de 0,3 separa bem as duas situações. Mesmo parado, a soma não é zero,
+porque a caixa do detector oscila alguns pixels de um frame para o outro.
+
+Modos de acesso à câmera (4 s de leitura cada, mesma webcam):
+
+| | MSMF (padrão anterior) | DSHOW (novo) |
+|---|---|---|
+| Tempo até o primeiro frame | 5,8–6,2 s | 1,6–2,5 s |
+| Taxa real | 30,2 fps | 30,0 fps |
+| Frames duplicados | 3 | 0 |
+| Intervalo p5 / mediana / p95 / máx | 15,9 / 31,0 / 46,9 / 62,9 ms | 30,3 / 32,1 / 47,2 / 48,9 ms |
+
+Com o DirectShow, `grab()` não espera um frame novo (devolveu o mesmo frame
+mais de um milhão de vezes por segundo). Por isso a leitura passou a usar
+`read()`.
+
+### Verificações
+
+- 30 testes automatizados passando. Novos testes: movimento em janela, som
+  (lado, volume, arquivos temporários) e gravador (com um vídeo sintético no lugar
+  da webcam, conferindo o `camera_pronta` e a contagem de frames).
+- O som foi disparado nas três posições (esquerda, centro, direita) sem erro.
+  Falta confirmar, num teste com o app, se ele é ouvido e se o lado está certo.
+
+### Pendências
+
+1. Teste do app v0.2.0 com webcam: som, verificação de som, aviso de movimento e
+   tempo de abertura da câmera.
+2. Decidir o ritmo da calibração (D7).
+3. Analisar a aplicação web do orientador e decidir a integração (D5).
+
+---
+
 ## 17/12/2026: Primeiro teste com webcam real (v0.1.0)
 
 Duas sessões gravadas com um adulto (o próprio pesquisador), webcam em

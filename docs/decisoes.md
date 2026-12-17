@@ -136,7 +136,7 @@ Até essa decisão:
 
 ## D5. Estímulos
 
-**Status:** Em aberto
+**Status:** Em aberto (o som dos alvos de calibração foi decidido em D5.1)
 
 O iCatcher+ trabalha com paradigmas que usam estímulos audiovisuais: um som
 chama a atenção da criança para o alvo do olhar. A dúvida é se isso também
@@ -152,8 +152,59 @@ crianças típicas. Pontos a considerar:
   padrão, e o som como opção de volume baixo, que pode ser desligada por
   participante.
 
-Até a decisão, o app de captura trata os estímulos como uma lista configurável,
-com o som opcional, e registra no log de eventos o que foi apresentado e quando.
+O orientador forneceu uma aplicação web que faz a calibração e depois mostra
+propagandas, vídeos e fotos. Ela ainda não foi analisada; a forma de integrá-la
+(substituir a apresentação de estímulos deste app, ou usá-la ao lado da gravação)
+será decidida depois disso.
+
+### D5.1. Som nos alvos de calibração
+
+**Status:** Aceita (17/12/2026)
+
+No primeiro teste não havia som nos alvos, por causa das dúvidas acima. Foi
+decidido adicioná-lo, com estes cuidados:
+
+- **Som suave e curto:** dois tons ascendentes (0,6 s) gerados pelo próprio
+  código, sem arquivos externos, com volume moderado (0,5) por padrão.
+- **O som sai do lado do alvo:** é mais forte no alto-falante do lado da tela
+  onde o alvo está, como um chamariz espacial.
+- **Pode ser ajustado ou desligado por participante** (`--volume`, `--sem-som`),
+  por exemplo para uma criança com hipersensibilidade auditiva.
+- **Verificação de som antes da primeira calibração:** o app toca o som e o
+  aplicador confirma se ouviu. Se não ouviu, pode testar de novo ou seguir sem
+  som. A resposta é registrada em `eventos.csv` e o estado do som em `sessao.json`.
+
+Limitação: a reprodução usa o `winsound`, que só existe no Windows.
+
+### D5.2. Estímulos de mudança de foco (distratores e regiões sociais)
+
+**Status:** Em aberto. Considerações para a escolha dos estímulos
+
+Foi levantada a ideia de incluir estímulos que explorem a forma como crianças
+com TEA distribuem a atenção: olhar para a boca de quem fala em vez dos olhos,
+ou para objetos que aparecem na cena. A literatura dá base para isso:
+
+- **Olhos × boca:** crianças com TEA tendem a olhar menos para os olhos e mais
+  para a boca ou para objetos ao assistir cenas sociais (Klin et al., 2002;
+  Jones & Klin, 2013).
+- **Social × geométrico:** parte das crianças com TEA prefere padrões geométricos
+  em movimento a cenas sociais, e essa preferência é usada como marcador
+  (Pierce et al., 2011, 2016).
+- **Desengajamento da atenção:** paradigmas como o *gap-overlap* medem quanto tempo
+  a criança leva para tirar o olhar de um estímulo quando outro aparece
+  (Elsabbagh et al., 2013).
+
+Implicações técnicas para este projeto:
+
+- Comparar olhos × boca exige **precisão espacial**: as duas regiões ficam a
+  poucos centímetros uma da outra. Com webcam, isso só é viável se o rosto no
+  vídeo de estímulo ocupar boa parte da tela. A precisão real do sistema (D2)
+  precisa ser medida antes de escolher estímulos assim.
+- Comparações em lados opostos da tela (social à esquerda × geométrico à
+  direita, ou distrator surgindo num canto) funcionam mesmo com pouca precisão,
+  e combinam com a saída em classes do estilo iCatcher+.
+- Cada estímulo precisa ter suas **regiões de interesse** e os **instantes** em que
+  os distratores aparecem registrados em `eventos.csv`, para a análise depois.
 
 ---
 
@@ -174,6 +225,70 @@ do iCatcher+. Isso deve ser avaliado quando houver dados próprios.
 
 ---
 
+## D7. Ritmo da calibração (tempo fixo, aplicador, clique ou toque)
+
+**Status:** Em aberto
+
+Hoje cada alvo fica 2 s na tela, independentemente de a criança ter olhado.
+Vários estudos relatam que crianças pequenas perdem pontos da calibração
+por desatenção. Foi levantada a ideia de exigir que a criança clique no alvo
+para ele contar. Alternativas:
+
+| Opção | Vantagem | Problema para crianças pequenas e com TEA |
+|---|---|---|
+| Tempo fixo (atual) | Simples; o ritmo é igual para todos. | Pontos perdidos se a criança se distrair. |
+| Clique com mouse | Confirma que a criança estava atenta no instante do clique. | Crianças com menos de ~4 anos não usam mouse com precisão; dificuldades motoras são comuns no TEA; no clique o olhar pode estar na mão ou no cursor, e não no alvo. |
+| Toque na tela (touchscreen) | Mais natural que o mouse a partir de ~2–3 anos. | Exige tela sensível ao toque; o braço pode tapar o rosto na câmera; a criança se aproxima da tela e sai da posição. |
+| Avanço pelo aplicador | O aplicador avança quando vê a criança olhando para o alvo; é o modo usado em eye trackers para bebês. | Depende do julgamento do aplicador; precisa de um aplicador treinado. |
+| Repetir pontos ruins | Ao final, os pontos em que a qualidade ficou ruim (sem rosto, movimento) são repetidos. | Aumenta a duração da sessão. |
+
+---
+
+## D8. Acesso à câmera no Windows
+
+**Status:** Aceita (17/12/2026)
+
+O OpenCV usa por padrão o Media Foundation (MSMF) no Windows. No teste de
+17/12/2026, o DirectShow (DSHOW) foi melhor em tudo:
+
+| | MSMF | DSHOW |
+|---|---|---|
+| Tempo até o primeiro frame | 5,8–6,2 s | 1,6–2,5 s |
+| Taxa real | 30,2 fps | 30,0 fps |
+| Frames duplicados em 4 s | 3 | 0 |
+| Intervalo entre frames: p5 / mediana / p95 / máx | 15,9 / 31,0 / 46,9 / 62,9 ms | 30,3 / 32,1 / 47,2 / 48,9 ms |
+
+O app usa o DirectShow e volta para o MSMF se ele falhar. Com o DirectShow,
+`grab()` não espera um frame novo e devolveu o mesmo frame milhões de vezes
+por segundo; por isso a leitura usa `read()`.
+
+A câmera agora abre dentro da thread de gravação, sem travar a interface. Quando
+o primeiro frame chega, o evento `camera_pronta` é registrado, e a calibração só
+pode começar depois dele.
+
+---
+
+## Limitações e riscos para o objetivo do projeto
+
+O objetivo do projeto é permitir um diagnóstico facilitado e confiável. Os
+pontos abaixo podem afetar isso e devem ser acompanhados.
+
+- **Câmeras de qualidade inferior.** A coleta poderá ser feita em dispositivos
+  com câmeras piores que a usada nos testes (resolução menor, mais ruído, menos
+  luz, compressão, taxa de frames menor ou irregular). Isso afeta a detecção do
+  rosto, a checagem de qualidade e, principalmente, a estimativa do olhar, que
+  depende dos olhos ocuparem pixels suficientes. Planejado:
+  - registrar em `sessao.json` a resolução, a taxa e o modo de acesso de cada
+    câmera (já feito), para que o desempenho possa ser analisado por dispositivo;
+  - quando houver modelo, medir a queda de desempenho degradando os vídeos de
+    propósito (menos resolução, mais compressão, menos fps, mais ruído);
+  - definir requisitos mínimos de câmera a partir dessas medidas.
+- **Limites de qualidade provisórios** (ver o diário): ajustados até agora só com
+  um adulto.
+- **Latências não medidas:** câmera, monitor e saída de áudio.
+
+---
+
 ## Referências
 
 - Erel, Y., et al. (2023). iCatcher+: Robust and automated annotation of infants'
@@ -186,3 +301,16 @@ do iCatcher+. Isso deve ser avaliado quando houver dados próprios.
   Methods*, 58:160. https://doi.org/10.3758/s13428-026-03040-x
 - Cilia, F., et al. (2022). Eye-Tracking Dataset to Support the Research on
   Autism Spectrum Disorder. SDAIH Workshop, IJCAI–ECAI 2022.
+- Elsabbagh, M., et al. (2013). Disengagement of visual attention in infancy is
+  associated with emerging autism in toddlerhood. *Biological Psychiatry*, 74(3), 189–194.
+- Jones, W., & Klin, A. (2013). Attention to eyes is present but in decline in
+  2–6-month-old infants later diagnosed with autism. *Nature*, 504, 427–431.
+- Klin, A., Jones, W., Schultz, R., Volkmar, F., & Cohen, D. (2002). Visual fixation
+  patterns during viewing of naturalistic social situations as predictors of
+  social competence in individuals with autism. *Archives of General Psychiatry*, 59(9), 809–816.
+- Pierce, K., Conant, D., Hazin, R., Stoner, R., & Desmond, J. (2011). Preference for
+  geometric patterns early in life as a risk factor for autism. *Archives of
+  General Psychiatry*, 68(1), 101–109.
+- Pierce, K., et al. (2016). Eye tracking reveals abnormal visual preference for
+  geometric images as an early biomarker of an autism spectrum disorder subtype
+  associated with increased symptom severity. *Biological Psychiatry*, 79(8), 657–666.

@@ -10,6 +10,7 @@ para poderem rodar ao vivo.
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import asdict, dataclass, field
 
 import cv2
@@ -30,7 +31,11 @@ class LimitesQualidade:
     distancia_max: float = 0.50
     deslocamento_max: float = 0.35
     rotacao_max_graus: float = 20.0
-    movimento_max: float = 0.15
+    # Movimento acumulado numa janela, em larguras de rosto. O valor 0,3 em
+    # 0,5 s foi escolhido no teste de 17/12/2026: dispara em 3,8% dos frames
+    # com o participante parado e em 24% com ele se mexendo (ver o diário).
+    janela_movimento_ms: float = 500.0
+    movimento_janela_max: float = 0.3
     brilho_min: float = 60.0
     brilho_max: float = 220.0
     assimetria_max: float = 0.35
@@ -46,6 +51,7 @@ class MetricasQualidade:
     deslocamento: float = math.nan
     rotacao_graus: float = math.nan
     movimento: float = math.nan
+    movimento_janela: float = math.nan
     brilho: float = math.nan
     assimetria_brilho: float = math.nan
     problemas: list[str] = field(default_factory=list)
@@ -104,6 +110,9 @@ def avaliar_frame(
 ) -> MetricasQualidade:
     """Calcula as métricas de qualidade de um frame BGR.
 
+    O aviso de movimento não é dado aqui, porque depende dos frames anteriores:
+    ele fica a cargo de ``AvaliadorQualidade``.
+
     Args:
         frame: Frame da webcam.
         rostos: Todos os rostos detectados no frame.
@@ -141,8 +150,6 @@ def avaliar_frame(
         p.append("fora_do_centro")
     if abs(metricas.rotacao_graus) > limites.rotacao_max_graus:
         p.append("cabeca_inclinada")
-    if not math.isnan(metricas.movimento) and metricas.movimento > limites.movimento_max:
-        p.append("movimento")
     if not math.isnan(metricas.brilho):
         if metricas.brilho < limites.brilho_min:
             p.append("escuro")
@@ -154,6 +161,38 @@ def avaliar_frame(
     ):
         p.append("luz_desigual")
     return metricas
+
+
+class AvaliadorQualidade:
+    """Avalia os frames em sequência, guardando o necessário para medir o movimento.
+
+    O movimento de um frame para o outro é pequeno demais para ser comparado
+    com um limite (no teste de 17/12/2026 o aviso nunca disparou). Por isso o
+    aviso usa a soma dos deslocamentos numa janela de tempo, que se aproxima da
+    trajetória total por trial usada por Hagihara et al. (2026).
+    """
+
+    def __init__(self, limites: LimitesQualidade = LimitesQualidade()) -> None:
+        self.limites = limites
+        self._centro_anterior: tuple[float, float] | None = None
+        self._passos: deque[tuple[float, float]] = deque()  # (t_ms, deslocamento)
+
+    def avaliar(
+        self, frame: np.ndarray, rostos: list[Rosto], principal: Rosto | None, t_ms: float
+    ) -> MetricasQualidade:
+        """Calcula as métricas de um frame, incluindo o movimento na janela."""
+        metricas = avaliar_frame(frame, rostos, principal, self._centro_anterior, self.limites)
+        self._centro_anterior = principal.centro if principal else None
+
+        if not math.isnan(metricas.movimento):
+            self._passos.append((t_ms, metricas.movimento))
+        while self._passos and self._passos[0][0] <= t_ms - self.limites.janela_movimento_ms:
+            self._passos.popleft()
+        if principal is not None:
+            metricas.movimento_janela = sum(passo for _, passo in self._passos)
+            if metricas.movimento_janela > self.limites.movimento_janela_max:
+                metricas.problemas.append("movimento")
+        return metricas
 
 
 MENSAGENS = {
