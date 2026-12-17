@@ -7,6 +7,53 @@ estão detalhadas em [`decisoes.md`](decisoes.md) e são citadas aqui pelo códi
 
 ---
 
+## 17/12/2026: Primeiro teste com webcam real (v0.1.0)
+
+Duas sessões gravadas com um adulto (o próprio pesquisador), webcam em
+640×480 e tela de 1920×1080. Os vídeos não estão no repositório.
+
+| | Sessão 1 | Sessão 2 |
+|---|---|---|
+| Duração gravada | 55,8 s | 110,0 s |
+| Calibrações | 1 | 2 |
+| Frames no `frames.csv` / no vídeo | 1675 / 1675 | 3300 / 3300 |
+| Taxa real | 30,00 fps | 30,00 fps |
+| Intervalo entre frames: mediana (p5–p95) | 32,0 ms (24,2–49,9) | 32,0 ms (24,3–50,2) |
+| Maior intervalo | 82,6 ms | 83,3 ms |
+| Frames analisados pela checagem de qualidade | 97,2% | 97,7% |
+| Frames com qualidade OK | 100% | 79,3% |
+| Frames OK durante os alvos de calibração | 100% | 100% |
+| Frames por alvo de calibração | 59–61 | 59–61 |
+| Duração real de cada alvo (pedido: 2000 ms) | 2006–2029 ms | 2002–2027 ms |
+
+Na sessão 2, as condições foram variadas de propósito (posição, distância,
+iluminação). Os avisos apareceram assim: iluminação desigual em 9,9% dos frames,
+fora do centro em 8,3%, longe em 4,0%, sem rosto em 1,5%, escuro em 0,3% e
+cabeça inclinada em 0,1%.
+
+### Conclusões
+
+- **Nenhum frame foi perdido**: o vídeo e o `frames.csv` têm o mesmo número de
+  frames, e a taxa média é exatamente 30 fps.
+- **Os timestamps têm uma variação de ±10 ms** em torno de 33,3 ms. Como a média é
+  exata e há intervalos de 4 ms seguidos de outros de 50 ms, a variação vem do
+  momento em que o driver entrega os frames, não da câmera. É menor que um frame,
+  mas deve ser levada em conta na sincronização com os estímulos e na reamostragem
+  para 50 Hz.
+- **A checagem de qualidade roda praticamente em tempo real** (97% dos frames
+  analisados, nunca mais de 2 frames pulados).
+- **A webcam demorou para abrir**: o primeiro frame chegou 7,3 s (sessão 1) e
+  3,7 s (sessão 2) depois do início da sessão. Isso não prejudicou os dados,
+  mas o `sessao_inicio` acontece antes de a câmera estar pronta.
+- **O aviso de movimento nunca disparou** (maior valor: 0,115; limite: 0,15). Medido
+  frame a frame, a 30 fps, o deslocamento é pequeno demais para esse limite.
+  Somado em janelas de 0,5 s, o movimento chega a 0,49 (p95) e 0,98 (máximo).
+- Os limites de qualidade ainda não foram ajustados; os valores medidos aqui
+  (por exemplo, distância de 0,25 com o rosto bem posicionado) servem de
+  referência inicial.
+
+---
+
 ## 17/12/2026: Início do projeto e infraestrutura de captura (v0.1.0)
 
 ### Estudo dos trabalhos de referência
