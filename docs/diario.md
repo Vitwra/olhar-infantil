@@ -7,6 +7,39 @@ estão detalhadas em [`decisoes.md`](decisoes.md) e são citadas aqui pelo códi
 
 ---
 
+## 17/12/2026: Teste da v0.2.0 com som (sessão TESTE02)
+
+Uma sessão de 84 s com um adulto (o próprio pesquisador), uma calibração com
+som, volume 0,5.
+
+| | v0.1.0 (sessões 1 e 2) | v0.2.0 (TESTE02) |
+|---|---|---|
+| Modo de acesso à câmera | MSMF | DSHOW |
+| Primeiro frame após o início da sessão | 7,3 s e 3,7 s | **2,1 s** |
+| Frames no `frames.csv` / no vídeo | iguais | 2515 / 2515 (iguais) |
+| Taxa real | 30,00 fps | 29,89 fps |
+| Intervalo entre frames: p5 / mediana / p95 / máx | 24,2 / 32,0 / 49,9 / 82,6 ms (sessão 1) | **30,0** / 32,1 / 48,0 / **54,1** ms |
+| Intervalos acima de 50 ms | 79 e 178 | **13** |
+| Frames analisados pela checagem de qualidade | 97,2% e 97,7% | **99,9%** |
+| Frames OK durante os alvos de calibração | 100% e 100% | 97,8% |
+| Duração real de cada alvo (pedido: 2000 ms) | 2002–2029 ms | 2001–2020 ms |
+
+- **Som:** a verificação foi respondida com "ouviu", 4,8 s depois de o som de
+  teste tocar. Os 9 alvos tocaram o som ao aparecer.
+- **Câmera:** o DirectShow confirmou na sessão real o que o teste isolado tinha
+  mostrado: abre 2 a 3 vezes mais rápido e com intervalos mais regulares.
+- **Aviso de movimento:** agora dispara (27% dos frames da sessão), concentrado
+  no posicionamento antes da calibração (3,9–9,9 s) e entre 35 s e 49 s. Durante
+  os alvos, 97,8% dos frames ficaram OK; parte dos 2,2% restantes pode ser a
+  cabeça acompanhando os alvos, algo que também deve acontecer com crianças.
+- Outros avisos: iluminação desigual em 9,4% dos frames, sem rosto em 2,6%
+  (61,1–63,2 s), longe em 1,8%, cabeça inclinada em 0,7%, escuro em 0,2%.
+
+Falta confirmar com o pesquisador: se o som saiu do lado de cada alvo, se o
+volume pareceu adequado e se os avisos de movimento batem com o que foi feito.
+
+---
+
 ## 17/12/2026: Decisões sobre estímulos e calibração por clique
 
 Só documentação; nenhum código mudou.
