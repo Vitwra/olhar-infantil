@@ -174,7 +174,14 @@ decidido adicioná-lo, com estes cuidados:
   aplicador confirma se ouviu. Se não ouviu, pode testar de novo ou seguir sem
   som. A resposta é registrada em `eventos.csv` e o estado do som em `sessao.json`.
 
-Limitação: a reprodução usa o `winsound`, que só existe no Windows.
+Limitações:
+
+- A reprodução usa o `winsound`, que só existe no Windows.
+- O efeito de lado foi confirmado com fone de ouvido (teste de 17/12/2026). Com
+  os alto-falantes de um notebook, próximos entre si, a diferença entre os lados
+  tende a ser pequena. Fones não são adequados para crianças pequenas; se o
+  efeito de lado for importante, convém usar dois alto-falantes externos, um de
+  cada lado da tela, como nos laboratórios que usam o iCatcher+.
 
 ### D5.2. Estímulos de mudança de foco (distratores e regiões sociais)
 
@@ -244,8 +251,8 @@ do iCatcher+. Isso deve ser avaliado quando houver dados próprios.
 
 ## D7. Ritmo da calibração (tempo fixo, aplicador, clique ou toque)
 
-**Status:** Parcialmente decidida (17/12/2026): calibração por clique ou toque
-**adiada** (atividade futura); o modo do ritmo ainda está em aberto
+**Status:** Aceita (17/12/2026): **tempo fixo** por enquanto; calibração por
+clique ou toque **adiada** (atividade futura)
 
 Hoje cada alvo fica 2 s na tela, independentemente de a criança ter olhado.
 Vários estudos relatam que crianças pequenas perdem pontos da calibração
@@ -271,8 +278,10 @@ para ele contar. Alternativas:
   conseguem fazer a tarefa e para quem a confirmação de atenção vale mais. Se
   for implementada, deve ser um modo opcional, escolhido por participante, sem
   substituir o modo padrão.
-- **Ainda em aberto:** manter o tempo fixo ou passar para o avanço pelo
-  aplicador, com ou sem a repetição dos pontos ruins no final.
+- **Tempo fixo mantido por enquanto:** cada alvo fica 2 s na tela
+  (`--tempo-alvo`). O avanço pelo aplicador e a repetição dos pontos ruins
+  ficam como alternativas a reavaliar quando houver sessões com crianças e
+  for possível medir quantos pontos se perdem.
 
 ---
 

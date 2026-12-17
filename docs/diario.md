@@ -35,8 +35,18 @@ som, volume 0,5.
 - Outros avisos: iluminação desigual em 9,4% dos frames, sem rosto em 2,6%
   (61,1–63,2 s), longe em 1,8%, cabeça inclinada em 0,7%, escuro em 0,2%.
 
-Falta confirmar com o pesquisador: se o som saiu do lado de cada alvo, se o
-volume pareceu adequado e se os avisos de movimento batem com o que foi feito.
+Confirmado pelo pesquisador depois do teste:
+
+- **O som saiu do lado de cada alvo.** O teste foi feito com fone de ouvido, que
+  deixa a diferença entre os lados bem clara. Em sessões reais, com alto-falantes
+  de notebook, a diferença tende a ser menor; fones não são adequados para
+  crianças pequenas. Ver a nota em D5.1.
+- **Os avisos de movimento batem com o que foi feito:** o pesquisador se mexeu
+  de propósito perto de 4–10 s e de 35–49 s, exatamente os trechos em que o
+  aviso disparou.
+- O volume (0,5) não foi avaliado; fica para um próximo teste.
+
+Decisão: **manter o tempo fixo de 2 s por alvo na calibração**, por enquanto (D7).
 
 ---
 
@@ -60,8 +70,7 @@ Só documentação; nenhum código mudou.
 
 ### Pendências
 
-1. Decidir o ritmo da calibração: tempo fixo ou avanço pelo aplicador, com ou
-   sem repetição dos pontos ruins (D7).
+1. ~~Decidir o ritmo da calibração~~: decidido em seguida (tempo fixo, D7).
 2. Analisar a aplicação web do orientador (D5).
 3. Teste do app v0.2.0 com webcam (som, verificação de som, aviso de movimento,
    abertura da câmera).
